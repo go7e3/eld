@@ -1,0 +1,27 @@
+yaml
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Unzip and build
+        run: |
+          unzip -q light-grimoire.zip -d src
+          cd "$(dirname "$(find src -name gradlew | head -n 1)")"
+          chmod +x gradlew
+          ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: light_grimoire
+          path: src/**/build/libs/*.jar
+          if-no-files-found: error
