@@ -1,4 +1,4 @@
-name: build
+name: eldarcana
 on:
   push:
   workflow_dispatch:
@@ -15,12 +15,12 @@ jobs:
           java-version: 21
       - name: Unzip and build
         run: |
-          unzip -q light-grimoire.zip -d src
-          cd "$(dirname "$(find src -name gradlew | head -n 1)")"
+          unzip -q eldarcana.zip -d work
+          cd work/eldarcana
           chmod +x gradlew
           ./gradlew build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: light_grimoire
-          path: src/**/build/libs/*.jar
+          name: eldarcana
+          path: work/eldarcana/build/libs/*.jar
           if-no-files-found: error
