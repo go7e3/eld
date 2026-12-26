@@ -13,7 +13,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Unzip and build
+      - name: Build Eldarcana
         run: |
           unzip -q eldarcana.zip -d work
           cd work/eldarcana
@@ -23,4 +23,17 @@ jobs:
         with:
           name: eldarcana
           path: work/eldarcana/build/libs/*.jar
+          if-no-files-found: error
+      - name: Build Eldarcana Grimoire
+        run: |
+          unzip -q eldarcana_grimoire.zip -d work
+          mkdir -p work/eldarcana_grimoire/libs
+          cp work/eldarcana/build/libs/eldarcana-*.jar work/eldarcana_grimoire/libs/
+          cd work/eldarcana_grimoire
+          chmod +x gradlew
+          ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eldarcana_grimoire
+          path: work/eldarcana_grimoire/build/libs/*.jar
           if-no-files-found: error
