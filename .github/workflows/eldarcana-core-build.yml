@@ -1,0 +1,38 @@
+name: Build Eldarcana Core
+
+# Put this file into .github/workflows and eldarcana_core.zip into the root of the repository.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - eldarcana_core.zip
+      - .github/workflows/eldarcana-core-build.yml
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Unpack
+        run: |
+          if [ ! -f eldarcana_core.zip ]; then
+            echo "::error::저장소 맨 위에 eldarcana_core.zip 파일이 없습니다."
+            exit 1
+          fi
+          unzip -qo eldarcana_core.zip -d work
+      - name: Build
+        working-directory: work/eldarcana_core
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eldarcana_core
+          path: work/eldarcana_core/build/libs/*.jar
+          if-no-files-found: error
+
+
